@@ -1,5 +1,3 @@
-# Recommended C style and coding rules
-
 This document describes C code style used by Tilen MAJERLE in his projects and libraries.
 
 ## Table of Contents
@@ -13,15 +11,10 @@ This document describes C code style used by Tilen MAJERLE in his projects and l
   - [Comments](#comments)
   - [Functions](#functions)
   - [Variables](#variables)
+  - [Definitions](#definitions)
   - [Structures, enumerations, typedefs](#structures-enumerations-typedefs)
   - [Compound statements](#compound-statements)
     - [Switch statement](#switch-statement)
-  - [Macros and preprocessor directives](#macros-and-preprocessor-directives)
-  - [Documentation](#documentation)
-  - [Header/source files](#headersource-files)
-  - [Clang format integration](#clang-format-integration)
-  - [Artistic style configuration](#artistic-style-configuration)
-  - [Eclipse formatter](#eclipse-formatter)
 
 ## The single most important rule
 
@@ -44,19 +37,13 @@ This repository contains always up-to-date `.clang-format` file with rules match
 You can place the folder in the root or your project or even in the root of your software development projects -> use one file for all!
 
 Some configurations shall be enabled:
-![VSCode configuration](images/vscode-settings.png) 
-
-## Conventions used
-
-The keywords *MUST*, *MUST NOT*, *REQUIRED*, *SHALL*, *SHALL NOT*, *SHOULD*, *SHOULD NOT*, *RECOMMENDED*, *NOT RECOMMENDED*, *MAY*, and
-   *OPTIONAL* in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174]
+![VSCode configuration](https://github.com/MaJerle/c-code-style/blob/main/images/vscode-settings.png) 
 
 ## General rules
 
 Here are listed most obvious and important general rules. Please check them carefully before you continue with other chapters.
 
-- `clang-format` SHOULD be used with formatting file attached to this repository (version `15.x` is a minimum)
-- Use `C11` standard
+- `clang-format` SHOULD be used with formatting file attached to this repository
 - Do not use tabs, use spaces instead
 - Use `4` spaces per indent level
 - Use `1` space between keyword and opening bracket
@@ -150,31 +137,6 @@ my_func(void) {
     /* 3 */
     char a;
     char b;             /* Wrong, variable with char type already exists */
-}
-```
-
-- Declare local variables in order
-    1. Custom structures and enumerations
-    2. Integer types, wider unsigned type first
-    3. Single/Double floating point
-```c
-int
-my_func(void) {
-    /* 1 */
-    my_struct_t my;     /* First custom structures */
-    my_struct_ptr_t* p; /* Pointers too */
-
-    /* 2 */
-    uint32_t a;
-    int32_t b;
-    uint16_t c;
-    int16_t g;
-    char h;
-    /* ... */
-
-    /* 3 */
-    double d;
-    float f;
 }
 ```
 
@@ -504,17 +466,17 @@ int32_t foo(void) {
 
 ## Variables
 
-- Make variable name all lowercase with optional underscore `_` character
+- Make variables name cammelcase or separate words with `_`
 ```c
 /* OK */
 int32_t a;
 int32_t my_var;
-int32_t myvar;
+int32_t myVar;
 
 /* Wrong */
 int32_t A;
-int32_t myVar;
 int32_t MYVar;
+int32_t myvar;
 ```
 
 - Group local variables together by `type`
@@ -564,13 +526,27 @@ char * a;
 char *p, *n;
 ```
 
+## Definitions
+
+- When using definitions, you must declare them with all caps and `_` between words
+```c
+/* OK */
+#Define PI 3.1415
+#Define MY_NUMBER 123456
+
+/* Wrong */
+#Define Pi 3.1415
+#Define pi 3.1415
+#Define MyNumber 123456
+#Define my_number 123456
+```
+
 ## Structures, enumerations, typedefs
 
 - Structure or enumeration name MUST be lowercase with optional underscore `_` character between words
 - Structure or enumeration may contain `typedef` keyword
 - All structure members MUST be lowercase
 - All enumeration members SHOULD be uppercase
-- Structure/enumeration MUST follow doxygen documentation syntax
 
 When structure is declared, it may use one of `3` different options:
 
@@ -645,7 +621,6 @@ typedef uint8_t (*my_func_typedef_fn)(uint8_t p1, const char* p2);
 
 ## Compound statements
 
-- Every compound statement MUST include opening and closing curly bracket, even if it includes only `1` nested statement
 - Every compound statement MUST include single indent; when nesting statements, include `1` indent size for each nest
 ```c
 /* OK */
@@ -655,7 +630,7 @@ if (c) {
     do_b();
 }
 
-/* Wrong */
+/* OK */
 if (c)
     do_a();
 else
@@ -729,14 +704,6 @@ if (a) {
 }
 ```
 
-- Compound statement MUST include curly brackets, even in the case of a single statement. Examples below show bad practices
-```c
-if (a) do_b();
-else do_c();
-
-if (a) do_a(); else do_b();
-```
-
 - Empty `while`, `do-while` or `for` loops MUST include brackets
 ```c
 /* OK */
@@ -762,7 +729,7 @@ while (*addr & (1 << 13)) {         /* Wrong */
 }
 while (*addr & (1 << 13));          /* Wrong, curly brackets are missing. Can lead to compiler warnings or unintentional bugs */
 ```
-- Always prefer using loops in this order: `for`, `do-while`, `while`
+- Always prefer using loops in this order: `for`, `while`, `do-while`
 - Avoid incrementing variables inside loop block if possible, see examples
 
 ```c
@@ -778,13 +745,6 @@ while (a < 10) {
 /* Better */
 for (size_t a = 0; a < 10; ++a) {
 
-}
-
-/* Better, if inc may not happen in every cycle */
-for (size_t a = 0; a < 10; ) {
-    if (...) {
-        ++a;
-    }
 }
 ```
 
@@ -896,395 +856,3 @@ switch (a) {
 }
 ```
 
-## Macros and preprocessor directives
-
-- Always use macros instead of literal constants, especially for numbers
-- All macros MUST be fully uppercase, with optional underscore `_` character, except if they are clearly marked as function which may be in the future replaced with regular function syntax
-```c
-/* OK */
-#define SQUARE(x)         ((x) * (x))
-
-/* Wrong */
-#define square(x)           ((x) * (x))
-```
-
-- Always protect input parameters with parentheses
-```c
-/* OK */
-#define MIN(x, y)           ((x) < (y) ? (x) : (y))
-
-/* Wrong */
-#define MIN(x, y)           x < y ? x : y
-```
-
-- Always protect final macro evaluation with parenthesis
-```c
-/* Wrong */
-#define MIN(x, y)           (x) < (y) ? (x) : (y)
-#define SUM(x, y)           (x) + (y)
-
-/* Imagine result of this equation using wrong SUM implementation */
-int32_t x = 5 * SUM(3, 4);  /* Expected result is 5 * 7 = 35 */
-int32_t x = 5 * (3) + (4);  /* It is evaluated to this, final result = 19 which is not what we expect */
-
-/* Correct implementation */
-#define MIN(x, y)           ((x) < (y) ? (x) : (y))
-#define SUM(x, y)           ((x) + (y))
-```
-
-- When macro uses multiple statements, protect these using `do {} while (0)` statement
-```c
-typedef struct {
-    int32_t px, py;
-} point_t;
-point_t p;                  /* Define new point */
-
-/* Wrong implementation */
-
-/* Define macro to set point */
-#define SET_POINT(p, x, y)  (p)->px = (x); (p)->py = (y)    /* 2 statements. Last one should not implement semicolon */
-
-SET_POINT(&p, 3, 4);        /* Set point to position 3, 4. This evaluates to... */
-(&p)->px = (3); (&p)->py = (4); /* ... to this. In this example this is not a problem. */
-
-/* Consider this ugly code, however it is valid by C standard (not recommended) */
-if (a)                      /* If a is true */
-    if (b)                  /* If b is true */
-        SET_POINT(&p, 3, 4);/* Set point to x = 3, y = 4 */
-    else
-        SET_POINT(&p, 5, 6);/* Set point to x = 5, y = 6 */
-
-/* Evaluates to code below. Do you see the problem? */
-if (a)
-    if (b)
-        (&p)->px = (3); (&p)->py = (4);
-    else
-        (&p)->px = (5); (&p)->py = (6);
-
-/* Or if we rewrite it a little */
-if (a)
-    if (b)
-        (&p)->px = (3);
-        (&p)->py = (4);
-    else
-        (&p)->px = (5);
-        (&p)->py = (6);
-
-/*
- * Ask yourself a question: To which `if` statement does the `else` keyword belong?
- *
- * Based on first part of code, answer is straight-forward. To inner `if` statement when we check `b` condition
- * Actual answer: Compilation error as `else` belongs nowhere
- */
-
-/* Better and correct implementation of macro */
-#define SET_POINT(p, x, y)  do { (p)->px = (x); (p)->py = (y); } while (0)    /* 2 statements. No semicolon after while loop */
-/* Or even better */
-#define SET_POINT(p, x, y)  do {    \   /* Backslash indicates statement continues in new line */
-    (p)->px = (x);                  \
-    (p)->py = (y);                  \
-} while (0)                             /* 2 statements. No semicolon after while loop */
-
-/* Now original code evaluates to */
-if (a)
-    if (b)
-        do { (&p)->px = (3); (&p)->py = (4); } while (0);
-    else
-        do { (&p)->px = (5); (&p)->py = (6); } while (0);
-
-/* Every part of `if` or `else` contains only `1` inner statement (do-while), hence this is valid evaluation */
-
-/* To make code perfect, use brackets for every if-ifelse-else statements */
-if (a) {                    /* If a is true */
-    if (b) {                /* If b is true */
-        SET_POINT(&p, 3, 4);/* Set point to x = 3, y = 4 */
-    } else {
-        SET_POINT(&p, 5, 6);/* Set point to x = 5, y = 6 */
-    }
-}
-```
-
-- Avoid using `#ifdef` or `#ifndef`. Use `defined()` or `!defined()` instead
-```c
-#ifdef XYZ
-/* do something */
-#endif /* XYZ */
-```
-
-- Always document `if/elif/else/endif` statements
-```c
-/* OK */
-#if defined(XYZ)
-/* Do if XYZ defined */
-#else /* defined(XYZ) */
-/* Do if XYZ not defined */
-#endif /* !defined(XYZ) */
-
-/* Wrong */
-#if defined(XYZ)
-/* Do if XYZ defined */
-#else
-/* Do if XYZ not defined */
-#endif
-```
-
-- Do not indent sub statements inside `#if` statement
-```c
-/* OK */
-#if defined(XYZ)
-#if defined(ABC)
-/* do when ABC defined */
-#endif /* defined(ABC) */
-#else /* defined(XYZ) */
-/* Do when XYZ not defined */
-#endif /* !defined(XYZ) */
-
-/* Wrong */
-#if defined(XYZ)
-    #if defined(ABC)
-        /* do when ABC defined */
-    #endif /* defined(ABC) */
-#else /* defined(XYZ) */
-    /* Do when XYZ not defined */
-#endif /* !defined(XYZ) */
-```
-
-## Documentation
-
-Documented code allows doxygen to parse and generate html/pdf/latex output, thus it is very important to do it properly at an early stage of the project.
-
-- Use doxygen-enabled documentation style for `variables`, `functions` and `structures/enumerations`
-- Always use `\` for doxygen, do not use `@`
-- Always use `5x4` spaces (`5` tabs) offset from beginning of line for text
-```c
-/**
- * \brief           Holds pointer to first entry in linked list
- *                  Beginning of this text is 5 tabs (20 spaces) from beginning of line
- */
-static
-type_t* list;
-```
-
-- Every structure/enumeration member MUST include documentation
-- Use `12x4 spaces` offset for beginning of comment
-```c
-/**
- * \brief           This is point struct
- * \note            This structure is used to calculate all point
- *                      related stuff
- */
-typedef struct {
-    int32_t x;                                  /*!< Point X coordinate */
-    int32_t y;                                  /*!< Point Y coordinate */
-    int32_t size;                               /*!< Point size.
-                                                    Since comment is very big,
-                                                    you may go to next line */
-} point_t;
-
-/**
- * \brief           Point color enumeration
- */
-typedef enum {
-    COLOR_RED,                                  /*!< Red color. This comment has 12x4
-                                                    spaces offset from beginning of line */
-    COLOR_GREEN,                                /*!< Green color */
-    COLOR_BLUE,                                 /*!< Blue color */
-} point_color_t;
-```
-
-- Documentation for functions MUST be written in function implementation (source file usually)
-- Function MUST include `brief` and all parameters documentation
-- Every parameter MUST be noted if it is `in` or `out` for *input* and *output* respectively
-- Function MUST include `return` parameter if it returns something. This does not apply for `void` functions
-- Function can include other doxygen keywords, such as `note` or `warning`
-- Use colon `:` between parameter name and its description
-```c
-/**
- * \brief           Sum `2` numbers
- * \param[in]       a: First number
- * \param[in]       b: Second number
- * \return          Sum of input values
- */
-int32_t
-sum(int32_t a, int32_t b) {
-    return a + b;
-}
-
-/**
- * \brief           Sum `2` numbers and write it to pointer
- * \note            This function does not return value, it stores it to pointer instead
- * \param[in]       a: First number
- * \param[in]       b: Second number
- * \param[out]      result: Output variable used to save result
- */
-void
-void_sum(int32_t a, int32_t b, int32_t* result) {
-    *result = a + b;
-}
-```
-
-- If function returns member of enumeration, use `ref` keyword to specify which one
-```c
-/**
- * \brief           My enumeration
- */
-typedef enum {
-    MY_ERR,                                     /*!< Error value */
-    MY_OK                                       /*!< OK value */
-} my_enum_t;
-
-/**
- * \brief           Check some value
- * \return          \ref MY_OK on success, member of \ref my_enum_t otherwise
- */
-my_enum_t
-check_value(void) {
-    return MY_OK;
-}
-```
-
-- Use notation (\`NULL\` => `NULL`) for constants or numbers
-```c
-/**
- * \brief           Get data from input array
- * \param[in]       in: Input data
- * \return          Pointer to output data on success, `NULL` otherwise
- */
-const void *
-get_data(const void* in) {
-    return in;
-}
-```
-
-- Documentation for macros MUST include `hideinitializer` doxygen command
-```c
-/**
- * \brief           Get minimal value between `x` and `y`
- * \param[in]       x: First value
- * \param[in]       y: Second value
- * \return          Minimal value between `x` and `y`
- * \hideinitializer
- */
-#define MIN(x, y)       ((x) < (y) ? (x) : (y))
-```
-
-## Header/source files
-
-- Leave single empty line at the end of file
-- Every file MUST include doxygen annotation for `file` and `brief` description followed by empty line (when using doxygen)
-```c
-/**
- * \file            template.h
- * \brief           Template include file
- */
-                    /* Here is empty line */
-```
-
-- Every file (*header* or *source*) MUST include license (opening comment includes single asterisk as this MUST be ignored by doxygen)
-- Use the same license as already used by project/library
-```c
-/**
- * \file            template.h
- * \brief           Template include file
- */
-
-/*
- * Copyright (c) year FirstName LASTNAME
- *
- * Permission is hereby granted, free of charge, to any person
- * obtaining a copy of this software and associated documentation
- * files (the "Software"), to deal in the Software without restriction,
- * including without limitation the rights to use, copy, modify, merge,
- * publish, distribute, sublicense, and/or sell copies of the Software,
- * and to permit persons to whom the Software is furnished to do so,
- * subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
- * AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
- * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
- * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
- * OTHER DEALINGS IN THE SOFTWARE.
- *
- * This file is part of library_name.
- *
- * Author:          FirstName LASTNAME <optional_email@example.com>
- */
-```
-
-- Header file MUST include guard `#ifndef`
-- Header file MUST include `C++` check
-- Include external header files outside `C++` check
-- Include external header files with STL C files first followed by application custom files
-- Header file MUST include only every other header file in order to compile correctly, but not more (.c should include the rest if REQUIRED)
-- Header file MUST only expose module public variables/types/functions
-- Use `extern` for global module variables in header file, define them in source file later
-```
-/* file.h ... */
-#ifndef ...
-
-extern int32_t my_variable; /* This is global variable declaration in header */
-
-#endif
-
-/* file.c ... */
-int32_t my_variable;        /* Actually defined in source */
-```
-- Never include `.c` files in another `.c` file
-- `.c` file should first include corresponding `.h` file, later others, unless otherwise explicitly necessary
-- Do not include module private declarations in header file
-
-- Header file example (no license for sake of an example)
-```c
-/* License comes here */
-#ifndef TEMPLATE_HDR_H
-#define TEMPLATE_HDR_H
-
-/* Include headers */
-
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
-/* File content here */
-
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
-
-#endif /* TEMPLATE_HDR_H */
-```
-
-## Clang format integration
-
-Repository comes with always-up-to-date `.clang-format` file, an input configuration
-for `clang-format` tool. It can be seamlessly integrated with most of latest techno
-IDEs, including VSCode. Formatting then happens on the spot on each file save.
-
-https://code.visualstudio.com/docs/cpp/cpp-ide#_code-formatting
-
-## Artistic style configuration
-
-[AStyle](http://astyle.sourceforge.net/) is a great piece of software that can
-help with formatting the code based on input configuration.
-
-This repository contains `astyle-code-format.cfg` file which can be used with `AStyle` software.
-
-```
-astyle --options="astyle-code-format.cfg" "input_path/*.c,*.h" "input_path2/*.c,*.h"
-```
-
-> Artistic style configuration is obsolete and no longer updated
-
-## Eclipse formatter
-
-Repository contains `eclipse-ext-kr-format.xml` file that can be used with
-eclipse-based toolchains to set formatter options.
-
-It is based on K&R formatter with modifications to respect above rules.
-You can import it within eclipse settings, `Preferences -> LANGUAGE -> Code Style -> Formatter` tab.
