@@ -31,9 +31,8 @@ Let's start with the quote from [GNOME developer](https://developer.gnome.org/do
 VScode comes with pre-installed `clang-format` tool (part of LLVM package) that has been design to help developers with auto-format tool during code development.
 
 As such, it allows users to format code on file change (and save).
-When file is saved, vscode will try to invoke the clang-format and format the code. Rules to use are in `.clang-format` file. If clang-format cannot find the rules in the path of current file, it will go all the way up to the root, until one is found. If still none is available, default rules are then being used.
+When file is saved, vscode will try to invoke the clang-format and format the code. Rules to use are in [`.clang-format`](https://github.com/MaJerle/c-code-style/blob/main/.clang-format) file. If clang-format cannot find the rules in the path of current file, it will go all the way up to the root, until one is found. If still none is available, default rules are then being used.
 
-This repository contains always up-to-date `.clang-format` file with rules matching explained ones.
 You can place the folder in the root or your project or even in the root of your software development projects -> use one file for all!
 
 Some configurations shall be enabled:
