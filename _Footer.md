@@ -1,1 +1,0 @@
-# [Coding style](https://github.com/Marcomech/ProgramacionUNSAM/wiki/C-style-and-coding-rules)
