@@ -414,11 +414,11 @@ my_func(void) {
 ```c
 /* OK */
 void my_func(void);
-void myfunc(void);
+void myFunc(void);
 
 /* Wrong */
+void myfunc(void);
 void MYFunc(void);
-void myFunc();
 ```
 
 - When function returns pointer, align asterisk to return type
